@@ -22,10 +22,6 @@ def format_price(price: int) -> str:
     """Форматирование цены с пробелами"""
     return f"{price:,}".replace(',', ' ') + " ₽"
 
-def format_product_name(name: str, max_length: int = 100) -> str:
-    """Обрезка длинных названий"""
-    return name if len(name) <= max_length else name[:max_length] + "..."
-
 async def send_notifications(new_products, changed_prices, missing_products):
     """Отправить уведомления о изменениях в нужном формате"""
     # НОВЫЕ ТОВАРЫ (0 ----> Цена)
@@ -36,7 +32,7 @@ async def send_notifications(new_products, changed_prices, missing_products):
             message = "🆕 **НОВЫЕ ТОВАРЫ!**\n\n"
 
             for product in chunk:
-                name = format_product_name(product['name'])
+                name = product['name']
                 price = format_price(product['price_int'])
                 message += f"📱 **{name}**\n"
                 message += f"0 ----> {price}\n\n"
@@ -54,7 +50,7 @@ async def send_notifications(new_products, changed_prices, missing_products):
             message = "💰 **ИЗМЕНЕНИЯ ЦЕН!**\n\n"
 
             for change in chunk:
-                name = format_product_name(change['name'])
+                name = change['name']
                 old_price = format_price(change['old_price'])
                 new_price = format_price(change['new_price'])
                 diff = change['new_price'] - change['old_price']
@@ -76,7 +72,7 @@ async def send_notifications(new_products, changed_prices, missing_products):
             message = "❌ **ПРОПАВШИЕ ТОВАРЫ!**\n\n"
 
             for product in chunk:
-                name = format_product_name(product['name'])
+                name = product['name']
                 price = format_price(product['price_int'])
                 message += f"📱 **{name}**\n"
                 message += f"{price} ----> 0\n\n"
@@ -94,7 +90,7 @@ async def cmd_start(message: Message):
         "👋 Привет! Я бот для мониторинга цен\n\n"
         "Доступные команды:\n"
         "/check - Проверить обновления сейчас\n"
-        "/stats - Показать статистику\n"
+        "/stats - Показать статистику"
     )
 
 @dp.message(Command("check"))
